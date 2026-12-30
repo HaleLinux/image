@@ -30,7 +30,7 @@ permissions: { contents: read }
 defaults: { run: { shell: bash } }
 env:
   # Without this file no new Hale comes out any more.
-  MEDIUM: ${{ inputs.medium || 'https://haledata.memocpp.com/hale-0.2.1.iso' }}
+  MEDIUM: ${{ inputs.medium || 'https://haledata.memocpp.com/hale-0.2.5.iso' }}
 
 jobs:
   try:
