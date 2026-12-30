@@ -4,7 +4,7 @@
 | .default = [{type: "reject"}]
 | reduce ("docker", "atomic", "containers-storage", "dir", "docker-archive", "docker-daemon", "oci", "oci-archive", "tarball") as $from
     (.; .transports[$from][""] = $any)
-| .transports.docker["ghcr.io/hale-linux"] = [{
+| .transports.docker["ghcr.io/halelinux"] = [{
     type: "sigstoreSigned",
     keyPath: "/usr/share/pki/containers/hale.pub",
     signedIdentity: {type: "matchRepository"}

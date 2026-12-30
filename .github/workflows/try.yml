@@ -45,7 +45,7 @@ jobs:
     steps:
       - name: Get ready
         run: |
-          git clone -q https://github.com/Hale-Linux/tooling tools
+          git clone -q https://github.com/HaleLinux/tooling tools
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 qemu-utils ovmf xorriso squashfs-tools > /dev/null
           sudo mkdir -p /usr/share/edk2-ovmf/x64 && mkdir shots
@@ -62,9 +62,9 @@ jobs:
           ls -l hale.iso; sha256sum hale.iso
           sudo mkdir /run/medium; sudo mount -o loop,ro hale.iso /run/medium
           version() { skopeo inspect --retry-times 3 "$1" | jq -r '.Labels["org.opencontainers.image.version"]'; }
-          carries=$(version oci:/run/medium/images/hale); newest=$(version "docker://ghcr.io/hale-linux/hale:$TAG")
+          carries=$(version oci:/run/medium/images/hale); newest=$(version "docker://ghcr.io/halelinux/hale:$TAG")
           sudo umount /run/medium
-          published=$(version docker://ghcr.io/hale-linux/hale:45); from=$carries
+          published=$(version docker://ghcr.io/halelinux/hale:45); from=$carries
           if [[ $WHAT == alone && $published != "$newest" ]]; then from=$published; echo "PUBLISHED=1" >> "$GITHUB_ENV"; fi
           echo "it carries $carries, published is $published, the newest is $newest"
           want=$newest; if [[ $WHAT == english ]]; then want=$carries; fi

@@ -1,4 +1,4 @@
 # The signature of an image of Hale lies next to it in the registry.
 docker:
-  ghcr.io/hale-linux:
+  ghcr.io/halelinux:
     use-sigstore-attachments: true

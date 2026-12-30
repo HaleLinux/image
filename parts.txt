@@ -1,4 +1,4 @@
-# Everything that Hale adds to Fedora's packages: repositories of Hale-Linux, in the order in which they are put in.
+# Everything that Hale adds to Fedora's packages: repositories of HaleLinux, in the order in which they are put in.
 brand
 core
 desktop

@@ -1,6 +1,6 @@
 # A new tag like v1.2.3 in any repository of Hale, or in Memo, becomes an update for every installed Hale.
 #
-# clock.yml looks for one every ten minutes and starts this: run the tests of what changed, fetch, build, start the new system, sign it
+# A person starts clock.yml, which looks for one and starts this: run the tests of what changed, fetch, build, start the new system, sign it
 # and put it into the registry under its number, which no computer follows. There try.yml uses it as a person does, from an old medium.
 # Only when all of that went well does the tag 45, which every computer follows, move to exactly this image.
 #
@@ -47,7 +47,7 @@ jobs:
           if ((code == 3)); then if [[ $ANYWAY != true ]]; then exit 0; fi; elif ((code)); then exit "$code"; fi
           # What 45 calls itself counts as well: it may be out without being written down.
           last=$({ gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName --jq '.[].tagName'
-              skopeo inspect --no-tags --retry-times 3 docker://ghcr.io/hale-linux/hale:45 | jq -r '.Labels["org.opencontainers.image.version"]'
+              skopeo inspect --no-tags --retry-times 3 docker://ghcr.io/halelinux/hale:45 | jq -r '.Labels["org.opencontainers.image.version"]'
           } | grep -xE '[0-9]+(\.[0-9]+)+' | sort -V | tail -1)
           release/number.sh rootfs/usr/lib/os-release "$last" > next/number
           { echo build=1; echo "number=$(cat next/number)"; echo "name=$(cat next/name)"; echo "versions<<END"; cat next/versions.txt; echo END
@@ -152,7 +152,7 @@ jobs:
       - run: |
           if (($(df --output=avail -BG / | tail -1 | tr -dc 0-9) < 25)); then sudo rm -rf /usr/local/lib/android /usr/share/dotnet; fi
           sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends qemu-system-x86 ovmf podman > /dev/null
-          mkdir start; sudo release/start.sh oci start ghcr.io/hale-linux/hale:45
+          mkdir start; sudo release/start.sh oci start ghcr.io/halelinux/hale:45
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: logs-update, path: start/*.log, retention-days: 7 }
@@ -180,7 +180,7 @@ jobs:
           VERSIONS: ${{ needs.look.outputs.versions }}
         run: |
           tooling=$(awk '$1 == "tooling" { print $3 }' <<< "$VERSIONS")
-          git init -q tooling && git -C tooling fetch -q --depth 1 https://github.com/Hale-Linux/tooling "$tooling" && git -C tooling checkout -q FETCH_HEAD
+          git init -q tooling && git -C tooling fetch -q --depth 1 https://github.com/HaleLinux/tooling "$tooling" && git -C tooling checkout -q FETCH_HEAD
           # The name stays, for whoever wants exactly this one again. When its trial fails, the next attempt at this number takes it over.
           name=$NUMBER; [[ $TAG == 45 ]] || name=$TAG-new
           digest=$(skopeo inspect --format '{{.Digest}}' oci:oci:hale)
@@ -188,7 +188,7 @@ jobs:
           umask 077; private=$(mktemp -d); trap 'rm -rf "$private"' EXIT
           printf '%s\n' "$KEY" > "$private/key"; printf '%s' "$PASSPHRASE" > "$private/phrase"
           skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
-          OCI=$PWD/oci RULES=$PWD/signing bash tooling/colab/publish-image.sh "$private/key" "$private/phrase" "docker://ghcr.io/hale-linux/hale:$name"
+          OCI=$PWD/oci RULES=$PWD/signing bash tooling/colab/publish-image.sh "$private/key" "$private/phrase" "docker://ghcr.io/halelinux/hale:$name"
           { echo "name=$name"; echo "digest=$digest"; } >> "$GITHUB_OUTPUT"
 
   # Before anybody has it: an old medium installs it, and what that medium had installed before takes it as an update.
@@ -267,7 +267,7 @@ jobs:
 
   failed:
     needs: [look, check, build, update, sign, try, try-again, publish]
-    # Also when a person stopped it: without an issue the clock would start the same again.
+    # Also when a person stopped it: without an issue the next look would start the same again.
     if: ${{ always() && needs.look.outputs.build && needs.publish.result != 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10

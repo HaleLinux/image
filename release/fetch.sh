@@ -9,7 +9,7 @@ set -euo pipefail
 versions=$(realpath "$1") folder=$2
 mkdir -p "$folder"
 one() {
-    local name=$1 tag=$2 commit=$3 from=${HALE_GIT:-https://github.com/Hale-Linux}/$1 deep=(--depth 1)
+    local name=$1 tag=$2 commit=$3 from=${HALE_GIT:-https://github.com/HaleLinux}/$1 deep=(--depth 1)
     if [[ $name == memo ]]; then from=${MEMO_GIT:-https://github.com/BugraAkdemir/memo.git}; deep=(); fi  # am --3way looks into its history
     git init -q "$folder/$name"
     git -C "$folder/$name" fetch -q "${deep[@]}" "$from" "$commit"

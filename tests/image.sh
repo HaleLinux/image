@@ -39,7 +39,7 @@ check "every unit that Hale switches on is there" '
         [[ -e /usr/lib/systemd/$kind/$unit ]] || echo "$unit"; done; done)
     [[ -z $miss ]] || { echo $miss; [[ -n ${HALE_INCOMPLETE:-} ]]; }'
 check "updates need a signature once there is a key" '
-    [[ ! -e /usr/share/pki/containers/hale.pub ]] || jq -e ".default[0].type == \"reject\" and .transports.docker[\"ghcr.io/hale-linux\"][0].type == \"sigstoreSigned\"" /usr/share/containers/policy.json >/dev/null'
+    [[ ! -e /usr/share/pki/containers/hale.pub ]] || jq -e ".default[0].type == \"reject\" and .transports.docker[\"ghcr.io/halelinux\"][0].type == \"sigstoreSigned\"" /usr/share/containers/policy.json >/dev/null'
 check "a fetched Memo is labelled like the one of the image" '[[ $(matchpathcon -n /var/lib/hale/memo/1/memo-backend) == "$(matchpathcon -n /usr/lib/memo/memo-backend)" ]]'
 check "new instructions of KDE for the settings of people are carried out" '
     unit=/usr/lib/systemd/user/plasma-core.target.wants/hale-instructions.service

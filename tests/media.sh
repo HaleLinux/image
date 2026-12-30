@@ -1,6 +1,6 @@
 # Part of tests/image.sh: what installation media rely on. A medium is used for a year and longer and cannot be repaired, but it installs
 # the newest image. The trials with one see only a few kinds of computers. So when a line fails, repair the image and not the line.
-# https://github.com/Hale-Linux/agents/blob/main/docs/iso.md#what-must-not-change-in-the-image
+# https://github.com/HaleLinux/agents/blob/main/docs/iso.md#what-must-not-change-in-the-image
 kernel=$(echo /usr/lib/modules/*)
 start=$(lsinitrd "$kernel/initramfs.img" 2>/dev/null)
 
@@ -66,7 +66,7 @@ check "old and new computers accept shim with Secure Boot" '
         for name in "Microsoft Corporation UEFI CA 2011" "Microsoft UEFI CA 2023"; do
             grep -aqF "$name" "$file" || { echo "$file is not signed by $name"; exit 1; }; done; done'
 check "the key for updates is the one that media and computers have" '
-    key=$(jq -r ".transports.docker[\"ghcr.io/hale-linux\"][0].keyPath" /usr/share/containers/policy.json)
+    key=$(jq -r ".transports.docker[\"ghcr.io/halelinux\"][0].keyPath" /usr/share/containers/policy.json)
     [[ $(sha256sum < "$key") == "7aba378ec617302b1b81f2050e943685115615d054280249062decaf897998d6  -" ]]'
 
 # What the installer runs in the new system, in its words. Here it is only asked, or gets an empty folder. Not hale-memo-update: that may

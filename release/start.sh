@@ -23,7 +23,7 @@ fi
 truncate -s 20G "$disk"
 podman run --rm --privileged --pid=host --security-opt label=disable -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$work:/work" \
     "$(tail -1 "$name.id")" bootc install to-disk --generic-image --via-loopback --skip-fetch-check --filesystem btrfs --wipe \
-    --target-imgref ghcr.io/hale-linux/hale:45 --karg console=ttyS0 --karg systemd.journald.forward_to_console=0 "/work/${disk##*/}"
+    --target-imgref ghcr.io/halelinux/hale:45 --karg console=ttyS0 --karg systemd.journald.forward_to_console=0 "/work/${disk##*/}"
 podman rmi -f "$(tail -1 "$name.id")" > /dev/null
 
 # What the machine does after every start. Lines that begin with HALE are the answer.

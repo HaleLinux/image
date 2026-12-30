@@ -14,7 +14,7 @@ shopt -s inherit_errexit
 main=; if [[ ${1:-} == --main ]]; then main=1; shift; fi
 (($# == 1 || $# == 2)) || { sed -n '2,11s/^# \{0,1\}//p' "$0" >&2; exit 64; }
 address() {
-    if [[ $1 == memo ]]; then echo "${MEMO_GIT:-https://github.com/BugraAkdemir/memo.git}"; else echo "${HALE_GIT:-https://github.com/Hale-Linux}/$1"; fi
+    if [[ $1 == memo ]]; then echo "${MEMO_GIT:-https://github.com/BugraAkdemir/memo.git}"; else echo "${HALE_GIT:-https://github.com/HaleLinux}/$1"; fi
 }
 # The newest tag and its commit; ^{} is the commit behind a tag with a message.
 newest() {

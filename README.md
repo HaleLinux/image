@@ -17,12 +17,12 @@ Installed computers follow this image and update as a whole, with a way back.
 
 The desktop, the theme, the services and the assistant come from their own repositories; each one is
 added as the result of its `make install`. `build-image.sh` in
-[tooling](https://github.com/Hale-Linux/tooling) does that on a build machine, `Containerfile` shows
+[tooling](https://github.com/HaleLinux/tooling) does that on a build machine, `Containerfile` shows
 the same steps for podman.
 
 ## Releases
 
-**A tag like `v1.2.3` in any repository of Hale, or in Memo, is an update.** `clock.yml` looks every ten minutes. When a tag is new it
+**A tag like `v1.2.3` in any repository of Hale, or in Memo, is an update, once a person starts `clock.yml`.** Nothing runs by a timer. When a tag is new it
 starts `release.yml`. That runs `make check` of every repository with a new tag and builds the image. In a virtual machine the new Hale has
 to start, and the published one has to take it as an update and start again. The image is signed and stored under the next number, which no
 computer follows, and `try.yml` uses it there as a person does: an old medium installs it in four ways, and an installed Hale takes it, once in
@@ -41,14 +41,13 @@ system while installing, however old it is.
   that comes out closes it.
 * Stopping a run by hand leaves such an issue too. That holds back the tag only until the next one comes in any repository, and then both go
   out. A tag that was a mistake has to be taken away: `git push --delete origin v1.2.3`, then stop the run.
-* After a week without a release Hale is built all the same, because every build brings what Fedora has repaired. What an issue holds back
+* When the last release is a week old, that look has Hale built although no tag is new, because every build brings what Fedora has repaired. What an issue holds back
   stays held back.
 * When a new Memo and Hale's changes to it (`memo-package`) do not fit each other, one of them waits, or both. Everything else goes on, and an
   issue names the change. A newer tag of either is tried again.
 * A person starts it by hand with *Run workflow*. The tag `test` goes the whole way and reaches nobody; with it, `main` takes the main
   branches instead of the tags, to see before tagging whether they go together.
-* The clock winds itself up. Should it stand still: `gh workflow run clock.yml -R Hale-Linux/image`. To hold everything back, disable
-  that workflow; to go on, enable it and run it.
+* To look for new tags: `gh workflow run clock.yml -R HaleLinux/image`. It looks once. As long as nobody starts it, a tag reaches nobody.
 * For a larger step than the last number, raise `VERSION` in `rootfs/usr/lib/os-release`.
 
 `tests/release.sh` tests the scripts in `release/`, without network. `try.yml` uses a finished medium as a person does, in virtual

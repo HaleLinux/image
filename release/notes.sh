@@ -9,7 +9,7 @@ echo "Installed computers get Hale $1 as an update: Hale Center, *Updates*. Noth
 echo
 echo "Fedora'nın bugüne kadarki düzeltmeleri de içindedir. · Fedora's repairs up to today are part of it."
 while read -r name old new from to; do
-    where=Hale-Linux/$name
+    where=HaleLinux/$name
     if [[ $name == memo ]]; then where=BugraAkdemir/memo; fi
     if [[ $old == - ]]; then old=${from:0:7}; fi
     printf '\n### %s %s\n\n' "$name" "$new"

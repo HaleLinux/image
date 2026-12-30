@@ -6,7 +6,7 @@
 # A person can repeat a run days later. By then this Hale or a newer one may be out, or another attempt may have the name.
 set -euo pipefail
 (($# == 2 || $# == 3)) || { sed -n '3,5s/^# \{0,1\}//p' "$0" >&2; exit 64; }
-name=$1 digest=$2 tag=${3:-} hale=docker://ghcr.io/hale-linux/hale
+name=$1 digest=$2 tag=${3:-} hale=docker://ghcr.io/halelinux/hale
 fail() { echo "::error::$*"; exit 1; }
 look() { skopeo inspect --no-tags --retry-times 3 "$hale:$1" | jq -r '.Digest + " " + (.Labels["org.opencontainers.image.version"] // "")'; }
 

@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
-        with: { repository: Hale-Linux/tooling, path: tooling }
+        with: { repository: HaleLinux/tooling, path: tooling }
       - name: Fetch the image
         run: |
           if [[ $ADDRESS == https://* ]]; then
@@ -45,7 +45,7 @@ jobs:
           umask 077; private=$(mktemp -d); trap 'rm -rf "$private"' EXIT
           printf '%s\n' "$KEY" > "$private/key"; printf '%s' "$PASSPHRASE" > "$private/phrase"
           skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$GH_TOKEN"
-          OCI=$PWD/oci RULES=$PWD/signing bash tooling/colab/publish-image.sh "$private/key" "$private/phrase" "docker://ghcr.io/hale-linux/hale:$TAG"
+          OCI=$PWD/oci RULES=$PWD/signing bash tooling/colab/publish-image.sh "$private/key" "$private/phrase" "docker://ghcr.io/halelinux/hale:$TAG"
       - name: Let go of the pieces
         run: |
           gh release view "$RELEASE" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name | select(startswith("hale-oci.tar"))' |

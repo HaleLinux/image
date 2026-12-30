@@ -1,11 +1,9 @@
-# Looks every ten minutes for a new tag like v1.2.3 in the repositories of Hale and in Memo, and starts the release line.
+# Looks once for a new tag like v1.2.3 in the repositories of Hale and in Memo, and starts the release line when there is one.
 #
-# What GitHub is asked to start by the clock it starts hours late. So this winds itself up: the timer of the environment
-# "clock" holds the job for ten minutes, which needs no machine, and the last step starts the next one. The schedule is only
-# there to wind it up again if it ever stopped. By hand: gh workflow run clock.yml -R Hale-Linux/image
+# Only a person starts it: nothing here runs by a timer, and it does not start itself again.
+#   gh workflow run clock.yml -R HaleLinux/image
 name: Clock
 on:
-  schedule: [{ cron: "11,41 * * * *" }]
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: clock, cancel-in-progress: false }
@@ -16,15 +14,12 @@ env:
 jobs:
   look:
     runs-on: ubuntu-24.04
-    environment: { name: clock, deployment: false }
     permissions: { contents: read, issues: write, actions: write }
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with: { ref: main }
       - run: |
-          # Whoever switches this workflow off holds everything back, also what this look would have found.
-          if [[ $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/clock.yml" --jq .state) == disabled_manually ]]; then exit 0; fi
           # A release that is on its way takes what is new now, or the next look does.
           busy=$(gh run list -R "$GITHUB_REPOSITORY" --workflow release.yml --limit 20 --json status --jq '[.[] | select(.status != "completed")] | length')
           if ((busy)); then echo "the release line is running"; exit 0; fi
@@ -33,19 +28,3 @@ jobs:
               release/tell.sh "A tag is lower than the published one" "$(cat next/odd.txt). Until a higher one comes, nothing new of it reaches anybody. After a tag that was a mistake, write the right line into release/versions.txt."
           fi
           if ((code == 0)); then gh workflow run release.yml -R "$GITHUB_REPOSITORY" -f tag=45; elif ((code != 3)); then exit "$code"; fi
-      - if: failure()
-        run: |
-          release/tell.sh "The clock cannot look for new tags" "It goes on trying every ten minutes. Until it can, a new tag reaches nobody. What it says: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Close this when it looks again."
-      - if: always()
-        run: |
-          for wait in 5 20 60 0; do
-              case $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/clock.yml" --jq .state) in
-                  active) ;;
-                  disabled_manually) echo "a person holds everything back"; exit 0 ;;
-                  # GitHub puts a workflow with a schedule to sleep when nothing happened here for 60 days.
-                  *) gh workflow enable clock.yml -R "$GITHUB_REPOSITORY" || true ;;
-              esac
-              if gh workflow run clock.yml -R "$GITHUB_REPOSITORY"; then exit 0; fi
-              sleep "$wait"
-          done
-          exit 1
