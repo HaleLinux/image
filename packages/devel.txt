@@ -1,0 +1,16 @@
+# Compilers and headers for native/ of the repository desktop. They are never in the image: build/15-native.sh puts them into a
+# copy of the system that is thrown away.
+gcc-c++
+make
+cmake
+ninja-build
+extra-cmake-modules
+kdecoration-devel
+kf6-kauth-devel
+kf6-kcmutils-devel
+kf6-kconfig-devel
+kf6-kcoreaddons-devel
+kf6-kdbusaddons-devel
+kf6-kwindowsystem-devel
+qt6-qtbase-devel
+qt6-qtdeclarative-devel

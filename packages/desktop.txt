@@ -33,6 +33,8 @@ kio-admin
 kio-fuse
 kf6-qqc2-desktop-style
 kf6-baloo-file
+kf6-kcmutils
+kf6-kirigami-addons
 layer-shell-qt
 qt6-qtwayland
 qt6-qtsvg

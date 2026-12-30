@@ -9,8 +9,9 @@ Installed computers follow this image and update as a whole, with a way back.
 | `packages/system.txt`, `packages/desktop.txt` | what is added, with a reason per group |
 | `packages/prune.txt` | pulled in by a dependency, removed again |
 | `packages/accounts.txt` | the numbers of the services' accounts, which must never change |
+| `packages/devel.txt` | compilers and headers for `build/15-native.sh`, never in the image |
 | `rootfs/` | settings: which services run, memory, boot, new people |
-| `build/` | the four steps: packages, system, initramfs, finish |
+| `build/` | the steps: packages, system, initramfs, finish; and `15-native.sh`, see below |
 | `release/` | how a tag becomes an update, see below |
 | `tests/image.sh` | checks that must pass before an image is published |
 | `tests/media.sh` | a part of them: what installation media rely on, which nobody can repair any more |
@@ -19,6 +20,10 @@ The desktop, the theme, the services and the assistant come from their own repos
 added as the result of its `make install`. `build-image.sh` in
 [tooling](https://github.com/HaleLinux/tooling) does that on a build machine, `Containerfile` shows
 the same steps for podman.
+
+One part is no repository: `native`, the window frame and the settings. They have to be compiled with exactly the Qt and KDE of this
+image, so `15-native.sh` does it in a copy of the installed packages that is thrown away. The source is the folder `native/` of
+[desktop](https://github.com/HaleLinux/desktop), with the same tag; in the image it is a part with a layer of its own.
 
 ## Releases
 

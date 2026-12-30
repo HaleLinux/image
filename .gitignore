@@ -1,3 +1,4 @@
 parts/
+sources/
 build/out/
 *.log

@@ -1,7 +1,9 @@
 # Everything that Hale adds to Fedora's packages: repositories of HaleLinux, in the order in which they are put in.
+# "native" is no repository: it is the folder native/ of desktop, which build/15-native.sh compiles inside a copy of this system.
 brand
 core
 desktop
+native
 ui
 theme
 boot

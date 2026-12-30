@@ -59,6 +59,16 @@ check "nobody can write to system folders" '[[ -z $(find /usr /etc -xdev \( -typ
 check "programs find their libraries" '
     miss=$(for f in /usr/bin/{plasmashell,kwin_wayland,dolphin,plasma-discover,systemsettings,kwrite,gwenview,okular,spectacle,ark,kcalc,alacritty,fish,flatpak,firewall-cmd} /usr/libexec/hale/* /usr/lib/memo/memo-backend /usr/bin/hale-{design,send,center}; do
         [[ -f $f ]] || continue; ldd "$f" 2>/dev/null | grep "not found" | sed "s|^|$f: |"; done); [[ -z $miss ]] || { echo "$miss"; false; }'
+check "what is compiled for the desktop fits these libraries" '
+    frame=/usr/lib64/qt6/plugins/org.kde.kdecoration3/org.halelinux.frame.so
+    [[ -n ${HALE_INCOMPLETE:-} && ! -e $frame ]] || { [[ -e $frame ]] && grep -aq KPlugin $frame && grep -aq "org.kde.kdecoration3" $frame || { echo "no frame"; exit 1; }
+    [[ -x /usr/bin/hale-settings ]] || { echo "no hale-settings"; exit 1; }
+    miss=$(ldd -r $frame /usr/bin/hale-settings 2>&1 | grep -E "not found|undefined symbol"); [[ -z $miss ]] || { echo "$miss"; exit 1; }; }'
+check "the settings can be opened from the menu" '
+    app=/usr/share/applications/org.halelinux.settings.desktop
+    [[ -n ${HALE_INCOMPLETE:-} && ! -e $app ]] || { grep -qx "Exec=hale-settings" $app && grep -q "^Name\[tr\]=" $app && { ! command -v desktop-file-validate > /dev/null || desktop-file-validate $app; } &&
+    for part in org/kde/kcmutils org/kde/kirigami org/kde/kirigamiaddons/components; do [[ -e /usr/lib64/qt6/qml/$part/qmldir ]] || { echo "no $part"; exit 1; }; done; }'
+check "nothing of the compilers is in the image" '! rpm -q gcc-c++ cmake qt6-qtbase-devel | grep -v "not installed"'
 check "other assistants can be confined" '
     [[ -x /usr/bin/bwrap ]] && grep -qx CONFIG_SECURITY_LANDLOCK=y /usr/lib/modules/*/config && grep -q "^CONFIG_LSM=.*landlock" /usr/lib/modules/*/config &&
     ! grep -rhqE "^user\.max_user_namespaces *= *0" /usr/lib/sysctl.d /etc/sysctl.d && ! grep -qE "^(RestrictNamespaces|AmbientCapabilities)=" /usr/lib/systemd/user/memo.service'
