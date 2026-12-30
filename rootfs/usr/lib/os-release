@@ -1,9 +1,9 @@
 NAME="Hale"
-VERSION="0.2.5"
+VERSION="1.0.0"
 ID=hale
 ID_LIKE="fedora"
 VERSION_ID=45
-PRETTY_NAME="Hale 0.2.5"
+PRETTY_NAME="Hale 1.0.0"
 VARIANT="Desktop"
 VARIANT_ID=desktop
 ANSI_COLOR="0;38;2;176;141;87"
