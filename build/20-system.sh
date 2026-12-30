@@ -60,6 +60,14 @@ ln -sfn "/usr/lib/systemd/system/$login.service" /etc/systemd/system/display-man
 if [[ -x /usr/libexec/hale/hale-auth ]]; then
     ln -sfn /dev/null /usr/lib/systemd/user/plasma-polkit-agent.service
 fi
+# There is one window for the settings: Hale's. It takes the same words as KDE's, so whatever calls that one by its name, such as
+# the icons of the tray, comes there too, and so does Meta+I. KDE's entry stays for those who pinned it, but in no list.
+if [[ -x /usr/bin/hale-settings ]]; then
+    ln -sfn hale-settings /usr/bin/systemsettings
+    sed -i '0,/^\[Desktop Entry\]$/s//[Desktop Entry]\nNoDisplay=true/' /usr/share/applications/systemsettings.desktop
+    rm -f /usr/share/kglobalaccel/systemsettings.desktop
+    ln -sfn ../applications/org.halelinux.settings.desktop /usr/share/kglobalaccel/org.halelinux.settings.desktop
+fi
 ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target
 
 # A text login for emergencies, started when somebody switches to an empty terminal (Ctrl+Alt+F3). Fedora's

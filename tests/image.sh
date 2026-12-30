@@ -68,6 +68,11 @@ check "the settings can be opened from the menu" '
     app=/usr/share/applications/org.halelinux.settings.desktop
     [[ -n ${HALE_INCOMPLETE:-} && ! -e $app ]] || { grep -qx "Exec=hale-settings" $app && grep -q "^Name\[tr\]=" $app && { ! command -v desktop-file-validate > /dev/null || desktop-file-validate $app; } &&
     for part in org/kde/kcmutils org/kde/kirigami org/kde/kirigamiaddons/components; do [[ -e /usr/lib64/qt6/qml/$part/qmldir ]] || { echo "no $part"; exit 1; }; done; }'
+check "every way to the settings leads to the same window" '
+    [[ -n ${HALE_INCOMPLETE:-} && ! -e /usr/bin/hale-settings ]] || { [[ $(readlink /usr/bin/systemsettings) == hale-settings ]] &&
+    [[ -e /usr/share/kglobalaccel/org.halelinux.settings.desktop && ! -e /usr/share/kglobalaccel/systemsettings.desktop ]] &&
+    grep -q "^X-KDE-Shortcuts=.*Meta+I" /usr/share/applications/org.halelinux.settings.desktop &&
+    grep -qx NoDisplay=true /usr/share/applications/systemsettings.desktop; }'
 check "nothing of the compilers is in the image" '! rpm -q gcc-c++ cmake qt6-qtbase-devel | grep -v "not installed"'
 check "other assistants can be confined" '
     [[ -x /usr/bin/bwrap ]] && grep -qx CONFIG_SECURITY_LANDLOCK=y /usr/lib/modules/*/config && grep -q "^CONFIG_LSM=.*landlock" /usr/lib/modules/*/config &&
